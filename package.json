@@ -1,0 +1,39 @@
+{
+  "name": "tgd-quickstart",
+  "version": "1.0.0",
+  "description": "Scaffold a new tGD (test-Driven Development Governance) project in seconds",
+  "main": "bin/cli.js",
+  "bin": {
+    "tgd-quickstart": "./bin/cli.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "tgd",
+    "scaffold",
+    "cli",
+    "test-driven-development"
+  ],
+  "author": "OpenClawYHwang",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "bin/",
+    "dist/"
+  ],
+  "dependencies": {
+    "commander": "^15.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^25.9.3",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.8"
+  }
+}

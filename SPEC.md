@@ -1,113 +1,102 @@
 # SPEC: tgd-quickstart
 
 ## Tech Stack
-- **Language:** Python 3.10+ (standard library only — no dependencies)
-- **CLI Framework:** argparse (stdlib)
-- **Testing:** pytest (single dev dependency)
-- **Formatting:** ruff (optional, for development)
+- **Runtime**: Node.js 18+
+- **Language**: TypeScript
+- **CLI Framework**: Commander.js (for argument parsing)
+- **Templating**: Native Node.js (fs, path) — no template engine dependency
+- **Package Manager**: npm / pnpm compatible
+- **Testing**: Vitest
+- **Linting**: ESLint + Prettier
 
 ## Architecture
 
 ```
 tgd-quickstart/
-├── src/tgd_quickstart/
-│   ├── __init__.py
-│   ├── __main__.py          # Entry point: python -m tgd_quickstart
-│   ├── cli.py               # Argument parsing and CLI dispatch
-│   ├── scaffold.py          # Project generation logic
-│   ├── templates.py         # Template file content (AGENTS.md, gitignore, etc.)
-│   └── config.py            # Defaults and constants
-├── tests/
-│   ├── __init__.py
-│   ├── test_cli.py          # CLI argument tests
-│   └── test_scaffold.py     # Scaffold generation tests
-├── README.md
-├── pyproject.toml           # Project metadata + entry point
-└── .gitignore
+├── bin/
+│   └── cli.js              # Entry point (shebang)
+├── src/
+│   ├── commands/
+│   │   └── init.ts          # init command implementation
+│   ├── templates/
+│   │   ├── agents.md.ts     # AGENTS.md template
+│   │   ├── gitignore.ts     # .gitignore template
+│   │   └── skill-md.ts      # Sample SKILL.md template
+│   ├── scaffolders/
+│   │   ├── directory.ts     # Directory structure creation
+│   │   ├── files.ts         # File generation from templates
+│   │   └── git.ts           # Git initialization
+│   └── utils/
+│       ├── logger.ts        # Console output formatting
+│       └── validators.ts    # Input validation
+├── test/
+│   ├── commands/
+│   │   └── init.test.ts
+│   └── scaffolders/
+│       └── files.test.ts
+├── package.json
+├── tsconfig.json
+└── README.md
 ```
 
 ## CLI Commands
 
-```bash
-# Create a new project
-tgd-quickstart my-project
-tgd-quickstart /path/to/my-project
+### `tgd-quickstart init [name]`
 
-# Interactive mode (prompts for missing info)
-tgd-quickstart
+Initialize a new tGD project.
 
-# With options
-tgd-quickstart my-project --description "My tGD project" --no-git --no-init
+**Arguments:**
+- `name` (optional) — Project directory name. If omitted, prompts interactively.
 
-# Help
-tgd-quickstart --help
-tgd-quickstart --version
+**Options:**
+- `--description <desc>` — Project description
+- `--author <author>` — Project author
+- `--skip-git` — Skip git initialization
+- `--force` — Overwrite existing directory
+- `--template <type>` — Template type (default: `standard`, options: `standard`, `minimal`)
+
+**Output:**
+```
+📁 my-project/
+├── AGENTS.md
+├── .gitignore
+├── skills/
+│   └── hello-world/
+│       └── SKILL.md
+├── .claude/
+│   └── commands/
+│       └── tgd-map.md
+│       └── tgd-define.md
+│       └── tgd-plan.md
+│       └── tgd-develop.md
+│       └── tgd-verify.md
+│       └── tgd-review.md
+│       └── tgd-ship.md
+├── .gemini/
+│   └── commands/
+│       └── ...
+├── .opencode/
+│   └── commands/
+│       └── ...
+├── .codex/
+│   └── commands/
+│       └── ...
 ```
 
 ## Key Components
 
-### 1. CLI Layer (`cli.py`)
-- `argparse`-based argument parsing
-- Subcommands: `new` (default), or direct positional arg
-- Options: `--description`, `--no-git`, `--no-init`, `--force`
-- Version flag
+### Template System
+Templates are pure TypeScript functions that return strings. No external template engine. Each template takes a `TemplateContext` and interpolates values directly.
 
-### 2. Scaffold Engine (`scaffold.py`)
-- `create_project(path, name, description, opts)` — main entry point
-- Creates directories: `skills/`, `commands/`, `docs/`, `.claude/`, `.gemini/`, `.opencode/`
-- Writes files: `AGENTS.md`, `README.md`, `.gitignore`, `.tgd-version`
-- Optionally runs `git init` + initial commit
-- Validates path before creating (checks for existing files)
-
-### 3. Templates (`templates.py`)
-- `AGENTS_TEMPLATE` — based on tGD's AGENTS.md, adapted for the new project
-- `README_TEMPLATE` — standard README with badges
-- `GITIGNORE_TEMPLATE` — Python + macOS + editor ignores
-- `TGD_VERSION_TEMPLATE` — date-stamped version file
+### Scaffolder Pipeline
+1. Validate inputs → 2. Create directories → 3. Generate files → 4. Init git (optional) → 5. Print success
 
 ## Testing Strategy
+- **Unit tests**: Each template function tested with various inputs
+- **Integration tests**: `init` command creates a complete project, verified with fs operations
+- **Snapshot tests**: Generated AGENTS.md content matches expected structure
+- **No mocking of fs**: Use temp directories for real file operations
 
-| Test Level | Coverage | Tool |
-|-----------|----------|------|
-| Unit | CLI argument parsing, template rendering, path validation | pytest |
-| Integration | Full scaffold creation in temp directory, git init verification | pytest + tmp_path |
-| End-to-End | Running `tgd-quickstart` via subprocess | pytest + subprocess |
-
-### Key Tests
-- `test_create_project_creates_files`: Verify all expected files exist
-- `test_create_project_respects_no_git`: Verify --no-git skips git init
-- `test_create_project_existing_path`: Verify error on non-empty dir
-- `test_create_project_force_overwrite`: Verify --force overwrites
-- `test_templates_render_complete`: Verify templates produce valid output
-- `test_cli_help_prints_usage`: Verify --help works
-- `test_cli_version_prints_version`: Verify --version works
-- `test_generated_agents_md`: Verify AGENTS.md has expected sections
-- `test_generated_gitignore`: Verify .gitignore has expected patterns
-
-## Boundaries
-
-### Always
-- Run tests before commits: `pytest tests/ -q`
-- Validate paths before creating files
-- Generate valid AGENTS.md with all required sections
-- Use `tmp_path` for all file-system tests (never write to real dirs)
-
-### Ask First
-- Adding external dependencies (stdlib only for v1)
-- Changing the scaffold directory structure
-- Modifying the tGD AGENTS.md template format
-
-### Never
-- Write files outside the target project directory
-- Overwrite existing files without `--force`
-- Execute arbitrary code from user input
-- Create projects in system directories without explicit permission
-
-## Open Questions
-- Should we support `--template` for different project types (CLI, library, web app)?
-- Should the generated AGENTS.md reference all 28 skills or a minimal subset?
-
+---
 ## Sign-off
-- [ ] **PM**: _Pending_
-- [ ] **DEV**: _Pending_
-- [ ] **QA**: _Pending_
+- [ ] **DEV**: Approved — YYYY-MM-DD — comment
