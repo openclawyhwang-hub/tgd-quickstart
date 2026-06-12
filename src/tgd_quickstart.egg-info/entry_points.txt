@@ -1,2 +1,0 @@
-[console_scripts]
-tgd-quickstart = tgd_quickstart.cli:main

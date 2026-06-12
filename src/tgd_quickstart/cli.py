@@ -5,6 +5,8 @@ import sys
 from pathlib import Path
 
 from .version import VERSION
+from .config import ScaffoldConfig
+from .scaffold import create_project
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -13,6 +15,13 @@ def build_parser() -> argparse.ArgumentParser:
         prog="tgd-quickstart",
         description="Scaffold a new tGD-powered project in seconds.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=(
+            "Examples:\n"
+            "  tgd-quickstart my-project          Create a new project\n"
+            "  tgd-quickstart .                    Scaffold in current directory\n"
+            "  tgd-quickstart ./foo --no-git       Skip git init\n"
+            "  tgd-quickstart ./foo --force        Overwrite existing files\n"
+        ),
     )
     parser.add_argument(
         "project",
@@ -58,9 +67,23 @@ def main(argv: list[str] | None = None) -> int:
         parser.print_help()
         return 0
 
-    # TODO: Call scaffold logic
-    print(f"✨ Creating tGD project at: {Path(args.project).resolve()}")
-    return 0
+    config = ScaffoldConfig(
+        project_name=args.project,
+        description=args.description,
+        no_git=args.no_git,
+        no_init=args.no_init,
+        force=args.force,
+    )
+
+    try:
+        create_project(config)
+        return 0
+    except FileExistsError as e:
+        print(f"❌ {e}", file=sys.stderr)
+        return 1
+    except Exception as e:
+        print(f"❌ Error: {e}", file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":
