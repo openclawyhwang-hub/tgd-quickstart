@@ -1,7 +1,7 @@
 """Configuration defaults for tgd-quickstart."""
 
 from datetime import date
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 
 @dataclass

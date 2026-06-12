@@ -1,6 +1,5 @@
 """Scaffold engine for tgd-quickstart."""
 
-import os
 import subprocess
 import sys
 from datetime import date
