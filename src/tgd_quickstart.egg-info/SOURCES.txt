@@ -1,0 +1,10 @@
+pyproject.toml
+src/tgd_quickstart/__init__.py
+src/tgd_quickstart/__main__.py
+src/tgd_quickstart/cli.py
+src/tgd_quickstart.egg-info/PKG-INFO
+src/tgd_quickstart.egg-info/SOURCES.txt
+src/tgd_quickstart.egg-info/dependency_links.txt
+src/tgd_quickstart.egg-info/entry_points.txt
+src/tgd_quickstart.egg-info/top_level.txt
+tests/test_cli.py
